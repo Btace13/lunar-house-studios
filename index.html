@@ -4,25 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lunar House Studios</title>
+  <meta name="description" content="Lunar House Studios makes Bannerfall. Play the demo in your browser.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <style>
+    @font-face {
+      font-family: "Pirata One";
+      src: url("fonts/PirataOne-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
     html { background: #000; }
     body {
       margin: 0;
-      min-height: 100vh;
-      min-height: 100svh;
+      color: #fff;
+      font: 400 17px/1.55 ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", sans-serif;
+      text-align: center;
+    }
+    header {
+      box-sizing: border-box;
+      min-height: 62vh;
+      min-height: 62svh;
       display: grid;
-      place-items: center;
+      place-content: center;
+      padding: 48px 24px;
     }
     h1 { margin: 0; line-height: 0; }
-    img {
-      width: min(68vw, 48vh, 380px);
+    header img {
+      width: min(52vw, 32vh, 280px);
       height: auto;
     }
+    .game {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(200px, 34vw, 520px) 24px 72px;
+    }
+    .game > img {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: -1;
+      width: 100%;
+      height: clamp(340px, 44vw, 760px);
+      object-fit: cover;
+      -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 52%, transparent 98%);
+      mask-image: linear-gradient(transparent, #000 22%, #000 52%, transparent 98%);
+    }
+    h2 {
+      margin: 0;
+      font: 400 clamp(64px, 10vw, 136px)/1 "Pirata One", serif;
+      text-shadow: 0 2px 24px rgb(0 0 0 / .65);
+    }
+    .game p { max-width: 34em; margin: 14px 0 0; text-wrap: balance; }
+    .play {
+      margin-top: 30px;
+      padding: 15px 38px;
+      border-radius: 999px;
+      background: #fff;
+      color: #000;
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color .15s;
+    }
+    .play:hover { background: #ffd9a8; }
+    .play:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    .game .needs { color: #a8a8a8; font-size: 15px; }
   </style>
 </head>
 <body>
-  <h1><img src="logo.svg" width="729" height="966" alt="Lunar House Studios"></h1>
+  <header>
+    <h1><img src="logo.svg" width="729" height="966" alt="Lunar House Studios"></h1>
+  </header>
+  <main>
+    <section class="game" aria-labelledby="bannerfall">
+      <img src="bannerfall/fortress.jpg" width="1891" height="831" alt="">
+      <h2 id="bannerfall">Bannerfall</h2>
+      <p>The old king is dead and the Regent holds Kingsreach. Take up a fallen banner, gather an army and march.</p>
+      <a class="play" href="bannerfall/">Play the demo</a>
+      <p class="needs">Act 1, free in your browser. You need a computer with a mouse and keyboard.</p>
+    </section>
+  </main>
 </body>
 </html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bannerfall demo - Lunar House Studios</title>
+  <meta name="description" content="Play the Bannerfall demo in your browser.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: "Pirata One";
+      src: url("../fonts/PirataOne-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+    #cover {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 24px max(7vh, 32px);
+      background: linear-gradient(rgb(0 0 0 / .1) 35%, #000 92%), url("fortress.jpg") center / cover #000;
+      color: #fff;
+      font: 400 16px/1.5 ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", sans-serif;
+      text-align: center;
+      transition: opacity .5s;
+    }
+    #cover.done { opacity: 0; pointer-events: none; }
+    h1 { margin: 0; font: 400 clamp(56px, 9vw, 112px)/1 "Pirata One", serif; text-shadow: 0 2px 24px rgb(0 0 0 / .65); }
+    #bar { width: min(420px, 80vw); height: 6px; margin: 26px 0 12px; border-radius: 3px; background: rgb(255 255 255 / .22); overflow: hidden; }
+    #bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: #fff; transition: width .2s; }
+    p { margin: 0; max-width: 34em; text-wrap: balance; }
+    #bar[hidden] + #says { margin-top: 16px; }
+    #tip { margin-top: 8px; color: #b4b4b4; font-size: 15px; }
+    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+    button, a {
+      padding: 10px 24px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      background: none;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover, a:hover { background: #fff; color: #000; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1" aria-label="Bannerfall"></canvas>
+  <div id="cover">
+    <h1>Bannerfall</h1>
+    <div id="bar" role="progressbar" aria-label="Loading"><i></i></div>
+    <p id="says" role="status">Loading the demo</p>
+    <p id="tip">It plays best in full screen, where the browser leaves the game's keys alone.</p>
+    <div class="row">
+      <button id="full" type="button">Full screen</button>
+      <a href="../">Back to the site</a>
+    </div>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id), canvas = $('unity-canvas'), cover = $('cover');
+    let playing = false;
+
+    function stop(text) {
+      $('bar').hidden = $('full').hidden = $('tip').hidden = true;
+      cover.classList.remove('done');
+      $('says').textContent = text;
+    }
+
+    // In full screen, Chrome and Edge hand the game every key: Ctrl+1 makes a group and Esc opens the menu.
+    addEventListener('fullscreenchange', () => {
+      const on = !!document.fullscreenElement;
+      $('full').textContent = on ? 'Leave full screen' : 'Full screen';
+      if (on) navigator.keyboard?.lock?.().catch(() => {});
+      else navigator.keyboard?.unlock?.();
+      if (playing) canvas.focus();
+    });
+    $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+
+    // The game's own keys must not reload the page or open the browser's help and search.
+    addEventListener('keydown', e => {
+      if (playing && (/^F([1-35-9]|10)$/.test(e.key) || e.key === 'Tab' || (e.ctrlKey || e.metaKey) && /^Digit\d$/.test(e.code))) e.preventDefault();
+    }, true);
+    addEventListener('contextmenu', e => { if (playing) e.preventDefault(); });
+
+    function load() {
+      const script = document.createElement('script');
+      script.src = 'Build/bc03ef11d2a223fd6c2d1a841a9b6802.loader.js';
+      script.onerror = () => stop("The demo couldn't load. Check your connection, then reload the page.");
+      script.onload = () => createUnityInstance(canvas, {
+        dataUrl: 'Build/f84eec516b9541710f9f25386c82710d.data.unityweb',
+        frameworkUrl: 'Build/fe27cecf0ecca87c6eb03359fcf85aa9.framework.js.unityweb',
+        codeUrl: 'Build/1beba752b97dcf28bf0e3730467966c0.wasm.unityweb',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: 'Lunar House Studios',
+        productName: 'Bannerfall',
+        productVersion: '1.0',
+        autoSyncPersistentDataPath: true, // keeps the campaign for the next visit
+        devicePixelRatio: 1,
+        showBanner: (message, type) => { if (type === 'error') stop(message); else console.warn(message); },
+      }, p => {
+        $('bar').firstElementChild.style.width = p * 100 + '%';
+        $('says').textContent = p < .9 ? `Loading the demo (90 MB)` : 'Starting the demo';
+      }).then(() => {
+        playing = true;
+        cover.classList.add('done');
+        setTimeout(() => { if (playing) cover.hidden = true; }, 600);
+        canvas.focus();
+      }).catch(e => {
+        console.error(e);
+        stop("The demo couldn't start in this browser. Try the latest Chrome or Edge on a computer.");
+      });
+      document.body.append(script);
+    }
+
+    if (!matchMedia('(any-pointer: fine)').matches) stop('Bannerfall needs a mouse and keyboard. Open this page on a computer to play.');
+    else if (!document.createElement('canvas').getContext('webgl2')) stop("This browser can't show the game. Try the latest Chrome or Edge on a computer.");
+    else load();
+  </script>
+</body>
+</html>
